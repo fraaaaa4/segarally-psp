@@ -1,0 +1,15 @@
+# The race without the game (race_test.c):
+#   python tests/psp/make_data.py OUT/data ; psp-cmake -S tests/psp -B build-test -DSEGA_BASE=ms0:/PSP/GAME/RALLY/data ; make -C build-test
+cmake_minimum_required(VERSION 3.11)
+project(rallytest C ASM)
+set(S ${CMAKE_SOURCE_DIR}/../../src)
+if(NOT SEGA_BASE)
+    set(SEGA_BASE "ms0:/PSP/GAME/RALLY/data")
+endif()
+add_executable(${PROJECT_NAME} race_test.c ${S}/play.c ${S}/race_gfx.c ${S}/race_lamps.c ${S}/race_menu.c ${S}/race_vfpu.S ${S}/race_art.S ${S}/render.c ${S}/hud.c ${S}/car.c ${S}/pmap.c ${S}/perf.c ${S}/menu_padcfg.c)
+set_source_files_properties(${S}/race_art.S PROPERTIES COMPILE_OPTIONS "-Wa,-I${S}")
+target_include_directories(${PROJECT_NAME} PRIVATE ${S})
+target_compile_definitions(${PROJECT_NAME} PRIVATE SEGA_BASE="${SEGA_BASE}")
+target_compile_options(${PROJECT_NAME} PRIVATE -O2 -G0 -Wall -fno-strict-aliasing -fwrapv)
+target_link_libraries(${PROJECT_NAME} PRIVATE pspgum pspgu pspge pspdebug pspdisplay pspctrl psppower psprtc m)
+create_pbp_file(TARGET ${PROJECT_NAME} ICON_PATH NULL BACKGROUND_PATH NULL PREVIEW_PATH NULL TITLE "Rally test" VERSION 01.00 MEMSIZE 1)
